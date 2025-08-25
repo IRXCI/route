@@ -1,0 +1,37 @@
+{
+  "Orders": [
+    {
+      "ID": 1,
+      "UserID": 1,
+      "ExpiresAt": "2026-09-09T00:00:00Z",
+      "Status": "returned",
+      "Package": "box",
+      "Weight": 3,
+      "Price": 23,
+      "IssuedAt": null,
+      "ReturnedAt": "2025-06-05T15:47:52.76566186+03:00",
+      "CourierID": null,
+      "CreatedAt": "2025-06-05T15:46:47.614079491+03:00",
+      "UpdatedAt": "2025-06-05T15:47:52.76566186+03:00"
+    }
+  ],
+  "History": [
+    {
+      "OrderID": 1,
+      "Status": "accepted",
+      "Timestamp": "2025-06-05T15:46:47.614079491+03:00"
+    },
+    {
+      "OrderID": 1,
+      "Status": "returned",
+      "Timestamp": "2025-06-05T15:47:52.76566186+03:00"
+    }
+  ],
+  "Returns": [
+    {
+      "OrderID": 1,
+      "UserID": 1,
+      "ReturnedAt": "2025-06-05T15:47:52.76566186+03:00"
+    }
+  ]
+}

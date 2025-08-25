@@ -1,0 +1,27 @@
+{
+  "Orders": [
+    {
+      "ID": 1,
+      "UserID": 42,
+      "ExpiresAt": "2025-06-24T12:31:46.582187377+03:00",
+      "Status": "expects",
+      "Package": "bag",
+      "Weight": 1,
+      "Price": 100,
+      "IssuedAt": null,
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "0001-01-01T00:00:00Z",
+      "UpdatedAt": "0001-01-01T00:00:00Z"
+    }
+  ],
+  "History": [
+    {
+      "ID": 0,
+      "OrderID": 1,
+      "Status": "expects",
+      "Timestamp": "0001-01-01T00:00:00Z"
+    }
+  ],
+  "Returns": null
+}

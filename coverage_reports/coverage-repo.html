@@ -1,0 +1,843 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>sql_store: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store/sql_store/accept_order.go (77.8%)</option>
+				
+				<option value="file1">gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store/sql_store/get_history.go (81.2%)</option>
+				
+				<option value="file2">gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store/sql_store/import_orders.go (66.7%)</option>
+				
+				<option value="file3">gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store/sql_store/list_orders.go (79.3%)</option>
+				
+				<option value="file4">gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store/sql_store/list_returns.go (77.8%)</option>
+				
+				<option value="file5">gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store/sql_store/order_status_history.go (80.0%)</option>
+				
+				<option value="file6">gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store/sql_store/outbox.go (0.0%)</option>
+				
+				<option value="file7">gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store/sql_store/return_order.go (77.8%)</option>
+				
+				<option value="file8">gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store/sql_store/scroll_orders.go (0.0%)</option>
+				
+				<option value="file9">gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store/sql_store/sql_store.go (100.0%)</option>
+				
+				<option value="file10">gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store/sql_store/testenv.go (78.3%)</option>
+				
+				<option value="file11">gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store/sql_store/update_order.go (77.8%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">no coverage</span>
+				<span class="cov1">low coverage</span>
+				<span class="cov2">*</span>
+				<span class="cov3">*</span>
+				<span class="cov4">*</span>
+				<span class="cov5">*</span>
+				<span class="cov6">*</span>
+				<span class="cov7">*</span>
+				<span class="cov8">*</span>
+				<span class="cov9">*</span>
+				<span class="cov10">high coverage</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package sqlstore
+
+import (
+        "context"
+        "errors"
+        "fmt"
+
+        "github.com/jackc/pgx/v5"
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+)
+
+func (s *SQLStore) GetOrderByID(ctx context.Context, id int) (*pvzmodel.Order, error) <span class="cov7" title="12">{
+        query := `SELECT 
+                order_id, user_id, expires_at, status, package, weight, price,
+                issued_at, returned_at, courier_id, created_at, updated_at
+                FROM orders WHERE order_id = $1`
+
+        rows, err := s.Query(ctx, query, id)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov7" title="12">defer rows.Close()
+
+        order, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[pvzmodel.Order])
+        switch </span>{
+        case err == nil:<span class="cov6" title="8">
+                return &amp;order, nil</span>
+        case errors.Is(err, pgx.ErrNoRows):<span class="cov4" title="4">
+                return nil, cstmErr.ErrOrderNotFound</span>
+        default:<span class="cov0" title="0">
+                return nil, err</span>
+        }
+}
+
+func (s *SQLStore) SaveOrder(ctx context.Context, order *pvzmodel.Order) error <span class="cov10" title="31">{
+        return s.WithinTransaction(ctx, func(ctx context.Context) error </span><span class="cov10" title="31">{
+                err := s.QueryRow(ctx,
+                        `INSERT INTO orders (
+                                order_id, user_id, expires_at, status, package, 
+                                weight, price
+                        ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+                        RETURNING order_id`,
+                        order.ID, order.UserID, order.ExpiresAt, order.Status, order.Package,
+                        order.Weight, order.Price,
+                ).Scan(&amp;order.ID)
+
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("inserting order: %w", err)
+                }</span>
+
+                <span class="cov10" title="31">err = s.Exec(ctx,
+                        `INSERT INTO order_history (order_id, status) VALUES ($1, $2)`,
+                        order.ID, order.Status)
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("adding history: %w", err)
+                }</span>
+
+                <span class="cov10" title="31">return nil</span>
+        })
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package sqlstore
+
+import (
+        "context"
+        "fmt"
+
+        "github.com/jackc/pgx/v5"
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+)
+
+func (s *SQLStore) GetOrderHistory(ctx context.Context,
+        pagination *pvzmodel.Pagination) ([]pvzmodel.OrderHistory, error) <span class="cov10" title="2">{
+        query := `SELECT id, order_id, status, created_at 
+                FROM order_history 
+                ORDER BY created_at DESC`
+
+        var args []interface{}
+
+        if pagination != nil </span><span class="cov10" title="2">{
+                query += " OFFSET $1 LIMIT $2"
+                offset := (pagination.Page - 1) * pagination.CountOnPage
+                args = append(args, offset, pagination.CountOnPage)
+        }</span>
+
+        <span class="cov10" title="2">rows, err := s.Query(ctx, query, args...)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("querying history: %w", err)
+        }</span>
+        <span class="cov10" title="2">defer rows.Close()
+
+        history, err := pgx.CollectRows(rows, pgx.RowToStructByName[pvzmodel.OrderHistory])
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("scanning history: %w", err)
+        }</span>
+
+        <span class="cov10" title="2">if len(history) == 0 </span><span class="cov0" title="0">{
+                return nil, cstmErr.ErrOrderNotFound
+        }</span>
+
+        <span class="cov10" title="2">return history, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package sqlstore
+
+import (
+        "context"
+        "errors"
+        "fmt"
+        "time"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/utils"
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+)
+
+func (s *SQLStore) ImportOrders(ctx context.Context, orders []pvzmodel.Order) (int, error) <span class="cov5" title="2">{
+        var importedCount int
+        err := s.WithinTransaction(ctx, func(ctx context.Context) error </span><span class="cov5" title="2">{
+                now := time.Now()
+
+                for _, order := range orders </span><span class="cov10" title="4">{
+                        existingOrder, err := s.GetOrderByID(ctx, order.ID)
+                        if err != nil &amp;&amp; !errors.Is(err, cstmErr.ErrOrderNotFound) </span><span class="cov0" title="0">{
+                                return fmt.Errorf("checking order existence: %w", err)
+                        }</span>
+
+                        <span class="cov10" title="4">if existingOrder != nil </span><span class="cov0" title="0">{
+                                existingOrder.Status = order.Status
+                                existingOrder.UpdatedAt = now
+                                err = s.UpdateOrder(ctx, *existingOrder)
+                                if err != nil </span><span class="cov0" title="0">{
+                                        return fmt.Errorf("updating order: %w", err)
+                                }</span>
+                        } else<span class="cov10" title="4"> {
+                                order.Status = utils.StatusExpects
+                                order.CreatedAt = now
+                                order.UpdatedAt = now
+                                err = s.SaveOrder(ctx, &amp;order)
+                                if err != nil </span><span class="cov0" title="0">{
+                                        return fmt.Errorf("inserting order: %w", err)
+                                }</span>
+                        }
+
+                        <span class="cov10" title="4">importedCount++</span>
+                }
+
+                <span class="cov5" title="2">return nil</span>
+        })
+
+        <span class="cov5" title="2">if err != nil </span><span class="cov0" title="0">{
+                return importedCount, err
+        }</span>
+
+        <span class="cov5" title="2">return importedCount, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package sqlstore
+
+import (
+        "context"
+        "fmt"
+
+        "github.com/jackc/pgx/v5"
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+)
+
+func (s *SQLStore) ListOrders(ctx context.Context, userID int, statusFilter *string,
+        lastN *int, pagination *pvzmodel.Pagination) ([]pvzmodel.Order, int32, error) <span class="cov10" title="2">{
+
+        query := `SELECT 
+                o.order_id, o.user_id, o.expires_at, o.status, o.package, o.weight, o.price, 
+                o.issued_at, o.returned_at, o.courier_id, o.created_at, o.updated_at 
+                FROM orders o
+                WHERE o.user_id = $1`
+
+        args := []any{userID}
+        argPos := 2
+
+        if statusFilter != nil </span><span class="cov10" title="2">{
+                query += fmt.Sprintf(" AND o.status = $%d", argPos)
+                args = append(args, *statusFilter)
+                argPos++
+        }</span>
+
+        <span class="cov10" title="2">var total int32
+        countQuery := `SELECT COUNT(*) FROM (` + query + `) AS subq`
+        err := s.QueryRow(ctx, countQuery, args...).Scan(&amp;total)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, 0, fmt.Errorf("counting orders: %w", err)
+        }</span>
+
+        <span class="cov10" title="2">query += " ORDER BY o.created_at DESC"
+
+        if lastN != nil &amp;&amp; *lastN &gt; 0 </span><span class="cov0" title="0">{
+                query += fmt.Sprintf(" LIMIT $%d", argPos)
+                args = append(args, *lastN)
+                argPos++
+        }</span>
+
+        <span class="cov10" title="2">if pagination != nil </span><span class="cov10" title="2">{
+                offset := (pagination.Page - 1) * pagination.CountOnPage
+                query += fmt.Sprintf(" OFFSET $%d LIMIT $%d", argPos, argPos+1)
+                args = append(args, offset, pagination.CountOnPage)
+        }</span>
+
+        <span class="cov10" title="2">rows, err := s.Query(ctx, query, args...)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, 0, fmt.Errorf("querying orders: %w", err)
+        }</span>
+        <span class="cov10" title="2">defer rows.Close()
+
+        orders, err := pgx.CollectRows(rows, pgx.RowToStructByName[pvzmodel.Order])
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, 0, fmt.Errorf("scanning orders: %w", err)
+        }</span>
+
+        <span class="cov10" title="2">return orders, total, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package sqlstore
+
+import (
+        "context"
+        "fmt"
+
+        "github.com/jackc/pgx/v5"
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+)
+
+func (s *SQLStore) ListReturns(ctx context.Context,
+        pagination *pvzmodel.Pagination) ([]pvzmodel.Order, error) <span class="cov10" title="2">{
+        const baseQuery = `
+                SELECT 
+                        o.order_id, 
+                        o.user_id, 
+                        o.expires_at, 
+                        o.status, 
+                        o.package, 
+                        o.weight, 
+                        o.price, 
+                        o.issued_at, 
+                        o.returned_at, 
+                        o.courier_id, 
+                        o.created_at, 
+                        o.updated_at
+                FROM orders o
+                WHERE o.status IN ('returned', 'deleted')
+                ORDER BY o.returned_at DESC`
+
+        var query string
+        var args []interface{}
+
+        if pagination != nil </span><span class="cov10" title="2">{
+                query = baseQuery + " OFFSET $1 LIMIT $2"
+                offset := (pagination.Page - 1) * pagination.CountOnPage
+                args = []interface{}{offset, pagination.CountOnPage}
+        }</span> else<span class="cov0" title="0"> {
+                query = baseQuery
+        }</span>
+
+        <span class="cov10" title="2">rows, err := s.Query(ctx, query, args...)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("querying returns: %w", err)
+        }</span>
+        <span class="cov10" title="2">defer rows.Close()
+
+        orders, err := pgx.CollectRows(rows, pgx.RowToStructByName[pvzmodel.Order])
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("scanning orders: %w", err)
+        }</span>
+
+        <span class="cov10" title="2">if len(orders) == 0 </span><span class="cov0" title="0">{
+                return nil, cstmErr.ErrOrderNotFound
+        }</span>
+
+        <span class="cov10" title="2">return orders, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package sqlstore
+
+import (
+        "context"
+        "fmt"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+)
+
+func (s *SQLStore) OrderStatusHistory(ctx context.Context,
+        orderID int) ([]pvzmodel.OrderHistory, error) <span class="cov5" title="2">{
+        query := `SELECT id, order_id, status, created_at 
+                FROM order_history 
+                WHERE order_id = $1 
+                ORDER BY created_at DESC`
+
+        rows, err := s.Query(ctx, query, orderID)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("querying order history: %w", err)
+        }</span>
+        <span class="cov5" title="2">defer rows.Close()
+
+        var history []pvzmodel.OrderHistory
+        for rows.Next() </span><span class="cov10" title="4">{
+                var h pvzmodel.OrderHistory
+                err := rows.Scan(&amp;h.ID, &amp;h.OrderID, &amp;h.Status, &amp;h.Timestamp)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("scanning history: %w", err)
+                }</span>
+                <span class="cov10" title="4">history = append(history, h)</span>
+        }
+
+        <span class="cov5" title="2">if len(history) == 0 </span><span class="cov0" title="0">{
+                return nil, cstmErr.ErrOrderNotFound
+        }</span>
+
+        <span class="cov5" title="2">return history, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package sqlstore
+
+import (
+        "context"
+        "encoding/json"
+        "fmt"
+        "time"
+
+        "github.com/google/uuid"
+        "github.com/jackc/pgx/v5"
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+)
+
+func (s *SQLStore) InsertOutbox(ctx context.Context, event *pvzmodel.Event) error <span class="cov0" title="0">{
+        id := uuid.New()
+        payload, err := json.Marshal(event)
+
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("marshal event: %w", err)
+        }</span>
+        <span class="cov0" title="0">_, err = s.db.Exec(ctx,
+                `INSERT INTO outbox (id, payload, status, created_at, attempts) 
+                VALUES ($1, $2, 'CREATED', NOW(), 0)`,
+                id, payload)
+        return err</span>
+}
+
+func (s *SQLStore) LockCreatedOutboxEvents(ctx context.Context, limit int) ([]pvzmodel.Outbox, error) <span class="cov0" title="0">{
+        rows, err := s.db.Query(ctx,
+                `SELECT id, payload, status, error, created_at, sent_at, attempts, last_attempt_at
+                 FROM outbox
+                 WHERE status = 'CREATED'
+                 ORDER BY created_at
+                 LIMIT $1
+                 FOR UPDATE SKIP LOCKED`,
+                limit)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">defer rows.Close()
+
+        outboxes, err := pgx.CollectRows(rows, pgx.RowToStructByName[pvzmodel.Outbox])
+        if err != nil || len(outboxes) == 0 </span><span class="cov0" title="0">{
+                return outboxes, err
+        }</span>
+
+        <span class="cov0" title="0">ids := make([]uuid.UUID, 0, len(outboxes))
+        for _, o := range outboxes </span><span class="cov0" title="0">{
+                ids = append(ids, o.ID)
+        }</span>
+
+        <span class="cov0" title="0">_, err = s.db.Exec(ctx,
+                `UPDATE outbox SET status = 'PROCESSING' WHERE id = ANY($1)`,
+                ids)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return outboxes, nil</span>
+}
+
+func (s *SQLStore) UpdateOutboxStatus(ctx context.Context,
+        id uuid.UUID, status string, errMsg *string) error <span class="cov0" title="0">{
+        var sentAt *time.Time
+        if status == "COMPLETED" </span><span class="cov0" title="0">{
+                now := time.Now()
+                sentAt = &amp;now
+        }</span>
+        <span class="cov0" title="0">_, err := s.db.Exec(ctx,
+                `UPDATE outbox SET status = $1, error = $2, sent_at = $3 
+                WHERE id = $4`,
+                status, errMsg, sentAt, id)
+        return err</span>
+}
+
+func (s *SQLStore) IncrementOutboxAttempts(ctx context.Context, id uuid.UUID, errMsg *string) error <span class="cov0" title="0">{
+        now := time.Now()
+        _, err := s.db.Exec(ctx,
+                `UPDATE outbox SET attempts = attempts + 1, last_attempt_at = $1, error = $2 
+                WHERE id = $3`,
+                now, errMsg, id)
+        return err
+}</span>
+
+func (s *SQLStore) LockProcessingOutboxEvents(ctx context.Context, limit int) ([]pvzmodel.Outbox, error) <span class="cov0" title="0">{
+        rows, err := s.db.Query(ctx,
+                `SELECT id, payload, status, error, created_at, sent_at, attempts, last_attempt_at
+                 FROM outbox
+                 WHERE status = 'PROCESSING'
+                 AND (last_attempt_at IS NULL OR last_attempt_at &lt; NOW() - INTERVAL '2 seconds')
+                 ORDER BY created_at
+                 LIMIT $1
+                 FOR UPDATE SKIP LOCKED`,
+                limit)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">defer rows.Close()
+
+        outboxes, err := pgx.CollectRows(rows, pgx.RowToStructByName[pvzmodel.Outbox])
+        if err != nil || len(outboxes) == 0 </span><span class="cov0" title="0">{
+                return outboxes, err
+        }</span>
+
+        <span class="cov0" title="0">ids := make([]uuid.UUID, 0, len(outboxes))
+        for _, o := range outboxes </span><span class="cov0" title="0">{
+                ids = append(ids, o.ID)
+        }</span>
+
+        <span class="cov0" title="0">_, err = s.db.Exec(ctx,
+                `UPDATE outbox SET last_attempt_at = NOW() WHERE id = ANY($1)`,
+                ids)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return outboxes, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package sqlstore
+
+import (
+        "context"
+        "fmt"
+        "time"
+
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/utils"
+)
+
+func (s *SQLStore) ReturnOrder(ctx context.Context, ordID int, userID int) error <span class="cov10" title="2">{
+        return s.WithinTransaction(ctx, func(ctx context.Context) error </span><span class="cov10" title="2">{
+                now := time.Now()
+
+                err := s.Exec(ctx,
+                        `UPDATE orders 
+                        SET status = $1, returned_at = $2, updated_at = $3 
+                        WHERE order_id = $4`,
+                        utils.StatusDeleted, now, now, ordID)
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("updating order: %w", err)
+                }</span>
+
+                <span class="cov10" title="2">err = s.Exec(ctx,
+                        `INSERT INTO order_history (order_id, status) VALUES ($1, $2)`,
+                        ordID, utils.StatusDeleted)
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("adding history: %w", err)
+                }</span>
+
+                <span class="cov10" title="2">return nil</span>
+        })
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package sqlstore
+
+import (
+        "fmt"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+)
+
+// Заглушка
+func (s *SQLStore) ScrollOrders(userID int) ([]pvzmodel.Order, error) <span class="cov0" title="0">{
+        return nil, fmt.Errorf("use unimplemented scroll-orders")
+}</span>
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package sqlstore
+
+import (
+        "context"
+
+        "github.com/jackc/pgx/v5"
+        "gitlab.ozon.dev/r_lion_martinov/homework/pkg/storage"
+)
+
+type SQLStore struct {
+        db storage.Storage
+}
+
+func New(db storage.Storage) *SQLStore <span class="cov2" title="2">{
+        return &amp;SQLStore{
+                db: db,
+        }
+}</span>
+
+func (s *SQLStore) WithinTransaction(ctx context.Context, fn func(ctx context.Context) error) error <span class="cov9" title="39">{
+        return s.db.WithinTransaction(ctx, fn)
+}</span>
+
+func (s *SQLStore) Exec(ctx context.Context, query string, args ...any) error <span class="cov10" title="43">{
+        _, err := s.db.Exec(ctx, query, args...)
+        return err
+}</span>
+
+func (s *SQLStore) Query(ctx context.Context, query string, args ...any) (pgx.Rows, error) <span class="cov8" title="20">{
+        return s.db.Query(ctx, query, args...)
+}</span>
+
+func (s *SQLStore) QueryRow(ctx context.Context, query string, args ...any) pgx.Row <span class="cov9" title="33">{
+        return s.db.QueryRow(ctx, query, args...)
+}</span>
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package sqlstore
+
+import (
+        "context"
+        "database/sql"
+        "fmt"
+        "log"
+        "os"
+        "path/filepath"
+        "testing"
+
+        "github.com/jackc/pgx/v5/pgxpool"
+        _ "github.com/lib/pq"
+        "github.com/pressly/goose/v3"
+        "github.com/stretchr/testify/require"
+        "github.com/testcontainers/testcontainers-go"
+        "github.com/testcontainers/testcontainers-go/wait"
+)
+
+func SetupTestPostgres(t *testing.T) (*pgxpool.Pool, testcontainers.Container) <span class="cov3" title="2">{
+        ctx := context.Background()
+        req := testcontainers.ContainerRequest{
+                Image:        "postgres:17.5",
+                ExposedPorts: []string{"5432/tcp"},
+                Env: map[string]string{
+                        "POSTGRES_USER":     "user",
+                        "POSTGRES_PASSWORD": "password",
+                        "POSTGRES_DB":       "testdb",
+                },
+                WaitingFor: wait.ForListeningPort("5432/tcp"),
+        }
+        container, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
+                ContainerRequest: req,
+                Started:          true,
+        })
+
+        if t != nil </span><span class="cov1" title="1">{
+                require.NoError(t, err)
+        }</span> else<span class="cov1" title="1"> if err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+
+        <span class="cov3" title="2">host, err := container.Host(ctx)
+        if t != nil </span><span class="cov1" title="1">{
+                require.NoError(t, err)
+        }</span> else<span class="cov1" title="1"> if err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+        <span class="cov3" title="2">port, err := container.MappedPort(ctx, "5432")
+        if t != nil </span><span class="cov1" title="1">{
+                require.NoError(t, err)
+        }</span> else<span class="cov1" title="1"> if err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+
+        <span class="cov3" title="2">dsn := fmt.Sprintf("postgres://user:password@%s:%s/testdb?sslmode=disable", host, port.Port())
+        os.Setenv("TEST_DB_DSN", dsn)
+
+        pool, err := pgxpool.New(ctx, dsn)
+        if t != nil </span><span class="cov1" title="1">{
+                require.NoError(t, err)
+        }</span> else<span class="cov1" title="1"> if err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+
+        <span class="cov3" title="2">return pool, container</span>
+}
+
+func TeardownTestPostgres(pool *pgxpool.Pool, container testcontainers.Container) <span class="cov1" title="1">{
+        if pool != nil </span><span class="cov1" title="1">{
+                pool.Close()
+        }</span>
+        <span class="cov1" title="1">if container != nil </span><span class="cov1" title="1">{
+                _ = container.Terminate(context.Background())
+        }</span>
+}
+
+func InitTestSchema(t *testing.T, pool *pgxpool.Pool) <span class="cov3" title="2">{
+        currentDir, err := os.Getwd()
+        if err != nil </span><span class="cov0" title="0">{
+                if t != nil </span><span class="cov0" title="0">{
+                        t.Fatalf("Failed to get current directory: %v", err)
+                }</span> else<span class="cov0" title="0"> {
+                        log.Fatalf("Failed to get current directory: %v", err)
+                }</span>
+        }
+
+        <span class="cov3" title="2">projectRoot := findProjectRoot(currentDir)
+        migrationsPath := filepath.Join(projectRoot, "migrations")
+
+        goose.SetDialect("postgres")
+
+        dsn := os.Getenv("TEST_DB_DSN")
+        sqldb, err := sql.Open("postgres", dsn)
+        if t != nil </span><span class="cov1" title="1">{
+                require.NoError(t, err)
+        }</span> else<span class="cov1" title="1"> if err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("Failed to open sql.DB: %v", err)
+        }</span>
+        <span class="cov3" title="2">defer sqldb.Close()
+
+        err = goose.Up(sqldb, migrationsPath)
+        if t != nil </span><span class="cov1" title="1">{
+                require.NoError(t, err)
+        }</span> else<span class="cov1" title="1"> if err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("Failed to run migrations: %v", err)
+        }</span>
+}
+
+func findProjectRoot(startDir string) string <span class="cov3" title="2">{
+        dir := startDir
+        for </span><span class="cov10" title="10">{
+                if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil </span><span class="cov3" title="2">{
+                        return dir
+                }</span>
+                <span class="cov9" title="8">parent := filepath.Dir(dir)
+                if parent == dir </span><span class="cov0" title="0">{
+                        return startDir
+                }</span>
+                <span class="cov9" title="8">dir = parent</span>
+        }
+}
+
+func SetupTestEnvironment(t *testing.T) (*pgxpool.Pool, testcontainers.Container) <span class="cov0" title="0">{
+        pool, container := SetupTestPostgres(t)
+        InitTestSchema(t, pool)
+        return pool, container
+}</span>
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package sqlstore
+
+import (
+        "context"
+        "fmt"
+        "time"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+)
+
+func (s *SQLStore) UpdateOrder(ctx context.Context, order pvzmodel.Order) error <span class="cov10" title="4">{
+        return s.WithinTransaction(ctx, func(ctx context.Context) error </span><span class="cov10" title="4">{
+                now := time.Now()
+
+                err := s.Exec(ctx,
+                        `UPDATE orders SET 
+                                status = $1,
+                                package = $2,
+                                weight = $3,
+                                price = $4,
+                                issued_at = $5,
+                                returned_at = $6,
+                                courier_id = $7,
+                                updated_at = $8
+                        WHERE order_id = $9`,
+                        order.Status,
+                        order.Package, order.Weight, order.Price,
+                        order.IssuedAt, order.ReturnedAt, order.CourierID,
+                        now, order.ID)
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("updating order: %w", err)
+                }</span>
+
+                <span class="cov10" title="4">err = s.Exec(ctx,
+                        `INSERT INTO order_history (order_id, status) VALUES ($1, $2)`,
+                        order.ID, order.Status)
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("adding history: %w", err)
+                }</span>
+
+                <span class="cov10" title="4">return nil</span>
+        })
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

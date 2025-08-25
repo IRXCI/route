@@ -1,0 +1,89 @@
+[
+  {
+    "ID": 20,
+    "UserID": 6,
+    "ExpiresAt": "2026-12-31T23:59:59Z",
+    "CourierID": null
+  },
+  {
+    "ID": 22,
+    "UserID": 8,
+    "ExpiresAt": "2026-01-15T12:00:00Z",
+    "Status": "accepted"
+  },
+  {
+    "ID": 23,
+    "UserID": 8,
+    "ExpiresAt": "2026-01-15T12:00:00Z",
+    "Status": "accepted"
+  },
+  {
+    "ID": 24,
+    "UserID": 7,
+    "ExpiresAt": "2026-01-15T12:00:00Z",
+    "Status": "accepted"
+  },
+  {
+    "ID": 25,
+    "UserID": 9,
+    "ExpiresAt": "2026-02-20T18:30:00Z",
+    "IssuedAt": "2026-11-01T10:15:00Z",
+    "Status": "accepted"
+  },
+  {
+    "ID": 26,
+    "UserID": 9,
+    "ExpiresAt": "2026-02-20T18:30:00Z",
+    "IssuedAt": "2026-11-01T10:15:00Z",
+    "Status": "accepted"
+  },
+  {
+    "ID": 27,
+    "UserID": 9,
+    "ExpiresAt": "2026-02-20T18:30:00Z",
+    "IssuedAt": "2026-03-01T10:15:00Z",
+    "Status": "accepted"
+  },
+  {
+    "ID": 28,
+    "UserID": 9,
+    "ExpiresAt": "2026-02-20T18:30:00Z",
+    "IssuedAt": "2026-11-01T10:15:00Z",
+    "Status": "accepted"
+  },
+  {
+    "ID": 29,
+    "UserID": 9,
+    "ExpiresAt": "2026-02-20T18:30:00Z",
+    "IssuedAt": "2026-11-01T10:15:00Z",
+    "Status": "accepted"
+  },
+  {
+    "ID": 30,
+    "UserID": 9,
+    "ExpiresAt": "2026-02-20T18:30:00Z",
+    "IssuedAt": "2026-11-01T10:15:00Z",
+    "Status": "accepted"
+  },
+  {
+    "ID": 31,
+    "UserID": 9,
+    "ExpiresAt": "2026-02-20T18:30:00Z",
+    "IssuedAt": "2026-12-01T10:15:00Z",
+    "Status": "accepted"
+  },
+  {
+    "ID": 32,
+    "UserID": 9,
+    "ExpiresAt": "2026-02-20T18:30:00Z",
+    "IssuedAt": "2026-08-01T10:15:00Z",
+    "Status": "accepted"
+  },
+  {
+    "ID": 33,
+    "UserID": 9,
+    "ExpiresAt": "2026-02-20T18:30:00Z",
+    "IssuedAt": "2026-04-01T10:15:00Z",
+    "Status": "accepted"
+  }
+]

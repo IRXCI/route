@@ -1,0 +1,693 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>packaging: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">gitlab.ozon.dev/r_lion_martinov/homework/internal/service/packaging/packaging.go (97.9%)</option>
+				
+				<option value="file1">gitlab.ozon.dev/r_lion_martinov/homework/internal/usecase/accept_order.go (79.2%)</option>
+				
+				<option value="file2">gitlab.ozon.dev/r_lion_martinov/homework/internal/usecase/import_orders.go (100.0%)</option>
+				
+				<option value="file3">gitlab.ozon.dev/r_lion_martinov/homework/internal/usecase/interface.go (100.0%)</option>
+				
+				<option value="file4">gitlab.ozon.dev/r_lion_martinov/homework/internal/usecase/list_orders.go (100.0%)</option>
+				
+				<option value="file5">gitlab.ozon.dev/r_lion_martinov/homework/internal/usecase/list_return.go (77.8%)</option>
+				
+				<option value="file6">gitlab.ozon.dev/r_lion_martinov/homework/internal/usecase/order_history.go (77.8%)</option>
+				
+				<option value="file7">gitlab.ozon.dev/r_lion_martinov/homework/internal/usecase/order_status_history.go (77.8%)</option>
+				
+				<option value="file8">gitlab.ozon.dev/r_lion_martinov/homework/internal/usecase/process_orders.go (82.6%)</option>
+				
+				<option value="file9">gitlab.ozon.dev/r_lion_martinov/homework/internal/usecase/return_order.go (85.7%)</option>
+				
+				<option value="file10">gitlab.ozon.dev/r_lion_martinov/homework/internal/usecase/scroll_orders.go (100.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">no coverage</span>
+				<span class="cov1">low coverage</span>
+				<span class="cov2">*</span>
+				<span class="cov3">*</span>
+				<span class="cov4">*</span>
+				<span class="cov5">*</span>
+				<span class="cov6">*</span>
+				<span class="cov7">*</span>
+				<span class="cov8">*</span>
+				<span class="cov9">*</span>
+				<span class="cov10">high coverage</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package packaging
+
+import (
+        "slices"
+
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+)
+
+type Package interface {
+        Apply(order *Order) error
+        GetType() string
+}
+
+type Order struct {
+        Weight float64
+        Price  float64
+}
+
+type Bag struct{}
+
+func (b *Bag) Apply(order *Order) error <span class="cov6" title="6">{
+        if order.Weight &gt;= 10 </span><span class="cov4" title="3">{
+                return cstmErr.ErrWeightTooHeavy
+        }</span>
+        <span class="cov4" title="3">order.Price += 5
+        return nil</span>
+}
+func (b *Bag) GetType() string <span class="cov3" title="2">{ return "bag" }</span>
+
+type Box struct{}
+
+func (b *Box) Apply(order *Order) error <span class="cov4" title="3">{
+        if order.Weight &gt;= 30 </span><span class="cov3" title="2">{
+                return cstmErr.ErrWeightTooHeavy
+        }</span>
+        <span class="cov1" title="1">order.Price += 20
+        return nil</span>
+}
+func (b *Box) GetType() string <span class="cov3" title="2">{ return "box" }</span>
+
+type Film struct{}
+
+func (f *Film) Apply(order *Order) error <span class="cov4" title="3">{
+        order.Price += 1
+        return nil
+}</span>
+func (f *Film) GetType() string <span class="cov3" title="2">{ return "film" }</span>
+
+type EmptyPackage struct{}
+
+func (e *EmptyPackage) Apply(order *Order) error <span class="cov1" title="1">{
+        return nil
+}</span>
+func (e *EmptyPackage) GetType() string <span class="cov3" title="2">{ return "" }</span>
+
+func PackageFactory(packageType string) (Package, error) <span class="cov7" title="9">{
+        switch packageType </span>{
+        case "":<span class="cov1" title="1">
+                return &amp;EmptyPackage{}, nil</span>
+        case "bag":<span class="cov5" title="4">
+                return &amp;Bag{}, nil</span>
+        case "box":<span class="cov1" title="1">
+                return &amp;Box{}, nil</span>
+        case "film":<span class="cov3" title="2">
+                return &amp;Film{}, nil</span>
+        default:<span class="cov1" title="1">
+                return nil, cstmErr.ErrInvalidPackage</span>
+        }
+}
+
+type PackageComboStrategy interface {
+        IsValidCombo(types []string) bool
+}
+
+type DefaultComboStrategy struct {
+        allowedSingle map[string]bool
+        allowedCombos [][]string
+}
+
+func NewDefaultComboStrategy() *DefaultComboStrategy <span class="cov6" title="7">{
+        return &amp;DefaultComboStrategy{
+                allowedSingle: map[string]bool{
+                        "":     true,
+                        "bag":  true,
+                        "box":  true,
+                        "film": true,
+                },
+                allowedCombos: [][]string{
+                        {"bag", "film"},
+                        {"box", "film"},
+                },
+        }
+}</span>
+
+func (s *DefaultComboStrategy) IsValidCombo(types []string) bool <span class="cov10" title="19">{
+        if len(types) == 0 </span><span class="cov3" title="2">{
+                return s.allowedSingle[""]
+        }</span>
+
+        <span class="cov9" title="17">if len(types) == 1 </span><span class="cov7" title="8">{
+                return s.allowedSingle[types[0]]
+        }</span>
+
+        <span class="cov7" title="9">for _, combo := range s.allowedCombos </span><span class="cov8" title="13">{
+                if slices.Equal(types, combo) </span><span class="cov5" title="4">{
+                        return true
+                }</span>
+        }
+
+        <span class="cov5" title="5">return false</span>
+}
+
+type ComboValidator struct {
+        strategy PackageComboStrategy
+}
+
+func NewComboValidator(strategy PackageComboStrategy) *ComboValidator <span class="cov7" title="8">{
+        return &amp;ComboValidator{strategy: strategy}
+}</span>
+
+func (v *ComboValidator) Validate(types []string) error <span class="cov7" title="8">{
+        if !v.strategy.IsValidCombo(types) </span><span class="cov4" title="3">{
+                return cstmErr.ErrInvalidPackage
+        }</span>
+        <span class="cov5" title="5">return nil</span>
+}
+
+type OrderProcessor struct {
+        comboValidator *ComboValidator
+}
+
+func NewOrderProcessor(validator *ComboValidator) *OrderProcessor <span class="cov6" title="6">{
+        return &amp;OrderProcessor{comboValidator: validator}
+}</span>
+
+func (p *OrderProcessor) Process(weight, price float64, packages []string) (*Order, error) <span class="cov6" title="6">{
+        if err := p.comboValidator.Validate(packages); err != nil </span><span class="cov3" title="2">{
+                return nil, err
+        }</span>
+
+        <span class="cov5" title="4">order := &amp;Order{Weight: weight, Price: price}
+
+        if len(packages) == 0 </span><span class="cov1" title="1">{
+                return order, nil
+        }</span>
+
+        <span class="cov4" title="3">for _, pkg := range packages </span><span class="cov5" title="4">{
+                packageInstance, err := PackageFactory(pkg)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+
+                <span class="cov5" title="4">if err := packageInstance.Apply(order); err != nil </span><span class="cov1" title="1">{
+                        return nil, err
+                }</span>
+        }
+
+        <span class="cov3" title="2">return order, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package usecase
+
+import (
+        "context"
+        "strings"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/service"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/utils"
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+)
+
+func (uc *orderUseCase) AcceptOrder(ctx context.Context, params *pvzmodel.Order) (*pvzmodel.Order, error) <span class="cov10" title="2">{
+        order, err := uc.buildOrder(params)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov10" title="2">exists, _ := uc.store.GetOrderByID(ctx, order.ID)
+        if exists != nil </span><span class="cov1" title="1">{
+                return nil, cstmErr.ErrOrderAlreadyExists
+        }</span>
+
+        <span class="cov1" title="1">err = uc.store.WithinTransaction(ctx, func(txCtx context.Context) error </span><span class="cov1" title="1">{
+                if err := uc.store.SaveOrder(txCtx, order); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov1" title="1">event := service.CreateEventForMethod(utils.MethodAccept, order.ID, order.UserID, utils.NoAction)
+                if err := uc.store.InsertOutbox(txCtx, event); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov1" title="1">return nil</span>
+        })
+
+        <span class="cov1" title="1">if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov1" title="1">uc.cache.Purge()
+        return order, nil</span>
+}
+
+func (uc *orderUseCase) buildOrder(params *pvzmodel.Order) (*pvzmodel.Order, error) <span class="cov10" title="2">{
+        pack := strings.Split(params.Package, "+")
+        if params.Package == "" </span><span class="cov10" title="2">{
+                pack = []string{}
+        }</span>
+
+        <span class="cov10" title="2">processed, err := uc.packages.Process(params.Weight, params.Price, pack)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov10" title="2">return &amp;pvzmodel.Order{
+                ID:        params.ID,
+                UserID:    params.UserID,
+                ExpiresAt: params.ExpiresAt,
+                Status:    utils.StatusExpects,
+                Package:   params.Package,
+                Weight:    processed.Weight,
+                Price:     processed.Price,
+        }, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package usecase
+
+import (
+        "context"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+)
+
+func (uc *orderUseCase) ImportOrders(ctx context.Context, orders []pvzmodel.Order) (int, error) <span class="cov10" title="3">{
+
+        if len(orders) == 0 </span><span class="cov1" title="1">{
+                return 0, nil
+        }</span>
+
+        <span class="cov6" title="2">return uc.store.ImportOrders(ctx, orders)</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package usecase
+
+import (
+        "context"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/service/packaging"
+        pvzstore "gitlab.ozon.dev/r_lion_martinov/homework/internal/storage/pvz_store"
+        mycache "gitlab.ozon.dev/r_lion_martinov/homework/pkg/cache"
+)
+
+type OrderUseCase interface {
+        AcceptOrder(ctx context.Context, order *pvzmodel.Order) (*pvzmodel.Order, error)
+        ImportOrders(ctx context.Context, orders []pvzmodel.Order) (int, error)
+        ListOrders(ctx context.Context, userID int, inPVZ bool,
+                lastN *int, pagination *pvzmodel.Pagination) ([]pvzmodel.Order, int32, error)
+        GetOrderHistory(ctx context.Context,
+                pagination *pvzmodel.Pagination) ([]pvzmodel.OrderHistory, error)
+        ReturnOrder(ctx context.Context, orderID int) error
+        ProcessOrders(ctx context.Context, userID int, action string, orderIDs []int) ([]int, []int, error)
+        ListReturns(ctx context.Context, pagination *pvzmodel.Pagination) ([]pvzmodel.Order, error)
+        GetOrderStatusHistory(ctx context.Context, orderID int) ([]pvzmodel.OrderHistory, error)
+}
+
+type ScrollOrdersUseCase interface {
+        ScrollOrders(userID int) ([]pvzmodel.Order, error)
+}
+
+type orderUseCase struct {
+        store    pvzstore.PVZ
+        packages *packaging.OrderProcessor
+        cache    *mycache.Cache[string, any]
+}
+
+func NewOrderUseCase(store pvzstore.PVZ, cache *mycache.Cache[string, any]) *orderUseCase <span class="cov10" title="27">{
+        strategy := packaging.NewDefaultComboStrategy()
+        validator := packaging.NewComboValidator(strategy)
+        packages := packaging.NewOrderProcessor(validator)
+
+        return &amp;orderUseCase{
+                store:    store,
+                packages: packages,
+                cache:    cache,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package usecase
+
+import (
+        "context"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/utils"
+)
+
+func (uc *orderUseCase) ListOrders(ctx context.Context, userID int, inPVZ bool,
+        lastN *int, pagination *pvzmodel.Pagination) ([]pvzmodel.Order, int32, error) <span class="cov10" title="3">{
+        var statusFilter *string
+        if inPVZ </span><span class="cov1" title="1">{
+                status := utils.StatusExpects
+                statusFilter = &amp;status
+        }</span>
+
+        <span class="cov10" title="3">orders, total, err := uc.store.ListOrders(ctx, userID, statusFilter, lastN, pagination)
+        if err != nil </span><span class="cov1" title="1">{
+                return nil, 0, err
+        }</span>
+
+        <span class="cov6" title="2">return orders, total, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package usecase
+
+import (
+        "context"
+        "fmt"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+)
+
+func (uc *orderUseCase) ListReturns(ctx context.Context,
+        pagination *pvzmodel.Pagination) ([]pvzmodel.Order, error) <span class="cov10" title="3">{
+        cacheKey := fmt.Sprintf("returns:page%d:limit%d", pagination.Page, pagination.CountOnPage)
+        if cached, found := uc.cache.Get(cacheKey); found </span><span class="cov0" title="0">{
+                if returns, ok := cached.([]pvzmodel.Order); ok </span><span class="cov0" title="0">{
+                        return returns, nil
+                }</span>
+        }
+
+        <span class="cov10" title="3">returns, err := uc.store.ListReturns(ctx, pagination)
+        if err != nil </span><span class="cov1" title="1">{
+                return nil, err
+        }</span>
+
+        <span class="cov6" title="2">uc.cache.Set(cacheKey, returns)
+
+        return returns, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package usecase
+
+import (
+        "context"
+        "fmt"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+)
+
+func (uc *orderUseCase) GetOrderHistory(ctx context.Context,
+        pagination *pvzmodel.Pagination) ([]pvzmodel.OrderHistory, error) <span class="cov10" title="3">{
+        cacheKey := fmt.Sprintf("orderhistory:page%d:limit%d", pagination.Page, pagination.CountOnPage)
+        if cached, found := uc.cache.Get(cacheKey); found </span><span class="cov0" title="0">{
+                if history, ok := cached.([]pvzmodel.OrderHistory); ok </span><span class="cov0" title="0">{
+                        return history, nil
+                }</span>
+        }
+
+        <span class="cov10" title="3">history, err := uc.store.GetOrderHistory(ctx, pagination)
+        if err != nil </span><span class="cov1" title="1">{
+                return nil, err
+        }</span>
+
+        <span class="cov6" title="2">uc.cache.Set(cacheKey, history)
+
+        return history, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package usecase
+
+import (
+        "context"
+        "fmt"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+)
+
+func (uc *orderUseCase) GetOrderStatusHistory(ctx context.Context,
+        orderID int) ([]pvzmodel.OrderHistory, error) <span class="cov10" title="3">{
+        cacheKey := fmt.Sprintf("orderstatushistory:%d", orderID)
+        if cached, found := uc.cache.Get(cacheKey); found </span><span class="cov0" title="0">{
+                if history, ok := cached.([]pvzmodel.OrderHistory); ok </span><span class="cov0" title="0">{
+                        return history, nil
+                }</span>
+        }
+
+        <span class="cov10" title="3">history, err := uc.store.OrderStatusHistory(ctx, orderID)
+        if err != nil </span><span class="cov1" title="1">{
+                return nil, err
+        }</span>
+
+        <span class="cov6" title="2">uc.cache.Set(cacheKey, history)
+
+        return history, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package usecase
+
+import (
+        "context"
+        "time"
+
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/service"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/service/order_validator"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/utils"
+        "gitlab.ozon.dev/r_lion_martinov/homework/pkg/cstm_metrics"
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+)
+
+func (uc *orderUseCase) ProcessOrders(ctx context.Context, _ int,
+        action string, orderIDs []int) ([]int, []int, error) <span class="cov10" title="4">{
+        var success []int
+        var errors []int
+
+        switch action </span>{
+        case "issue":<span class="cov5" title="2">
+                for _, id := range orderIDs </span><span class="cov10" title="4">{
+                        if err := uc.issueOrder(ctx, id); err != nil </span><span class="cov1" title="1">{
+                                errors = append(errors, id)
+                        }</span> else<span class="cov8" title="3"> {
+                                success = append(success, id)
+                                cstm_metrics.OrdersIssued.Inc()
+
+                                uc.cache.Purge()
+                        }</span>
+                }
+        case "return":<span class="cov1" title="1">
+                for _, id := range orderIDs </span><span class="cov5" title="2">{
+                        if err := uc.returnOrder(ctx, id); err != nil </span><span class="cov0" title="0">{
+                                errors = append(errors, id)
+                        }</span> else<span class="cov5" title="2"> {
+                                success = append(success, id)
+
+                                uc.cache.Purge()
+                        }</span>
+                }
+        default:<span class="cov1" title="1">
+                return nil, nil, cstmErr.ErrValidationFailed</span>
+        }
+
+        <span class="cov8" title="3">return success, errors, nil</span>
+}
+
+func (uc *orderUseCase) issueOrder(ctx context.Context, orderID int) error <span class="cov10" title="4">{
+        order, err := uc.store.GetOrderByID(ctx, orderID)
+        if err != nil </span><span class="cov1" title="1">{
+                return err
+        }</span>
+
+        <span class="cov8" title="3">if err := order_validator.ValidateForIssue(order); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="3">now := time.Now()
+        order.IssuedAt = &amp;now
+        order.Status = utils.StatusAccepted
+
+        err = uc.store.WithinTransaction(ctx, func(txCtx context.Context) error </span><span class="cov8" title="3">{
+                if err := uc.store.UpdateOrder(txCtx, *order); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov8" title="3">event := service.CreateEventForMethod(utils.MethodProcess,
+                        order.ID, order.UserID, utils.ActionIssue)
+                if err := uc.store.InsertOutbox(txCtx, event); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov8" title="3">return nil</span>
+        })
+
+        <span class="cov8" title="3">return err</span>
+}
+
+func (uc *orderUseCase) returnOrder(ctx context.Context, orderID int) error <span class="cov5" title="2">{
+        order, err := uc.store.GetOrderByID(ctx, orderID)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov5" title="2">if err := order_validator.ValidateForReturn(order); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov5" title="2">order.Status = utils.StatusReturned
+
+        err = uc.store.WithinTransaction(ctx, func(txCtx context.Context) error </span><span class="cov5" title="2">{
+                if err := uc.store.UpdateOrder(txCtx, *order); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov5" title="2">event := service.CreateEventForMethod(utils.MethodProcess,
+                        order.ID, order.UserID, utils.ActionReturn)
+                if err := uc.store.InsertOutbox(txCtx, event); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov5" title="2">return nil</span>
+        })
+
+        <span class="cov5" title="2">return err</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package usecase
+
+import (
+        "context"
+
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/service"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/service/order_validator"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/utils"
+)
+
+func (uc *orderUseCase) ReturnOrder(ctx context.Context, orderID int) error <span class="cov10" title="3">{
+        order, err := uc.store.GetOrderByID(ctx, orderID)
+        if err != nil </span><span class="cov1" title="1">{
+                return err
+        }</span>
+
+        <span class="cov6" title="2">if err := order_validator.ValidateOrderForReturn(order); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov6" title="2">err = uc.store.WithinTransaction(ctx, func(txCtx context.Context) error </span><span class="cov6" title="2">{
+                if err := uc.store.ReturnOrder(txCtx, order.ID, order.UserID); err != nil </span><span class="cov1" title="1">{
+                        return err
+                }</span>
+
+                <span class="cov1" title="1">event := service.CreateEventForMethod(utils.MethodReturn, order.ID, order.UserID, utils.NoAction)
+                if err := uc.store.InsertOutbox(txCtx, event); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov1" title="1">return nil</span>
+        })
+
+        <span class="cov6" title="2">uc.cache.Purge()
+        return err</span>
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package usecase
+
+import (
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+)
+
+func (uc *orderUseCase) ScrollOrders(userID int) ([]pvzmodel.Order, error) <span class="cov10" title="3">{
+        return uc.store.ScrollOrders(userID)
+}</span>
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

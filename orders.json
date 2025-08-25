@@ -1,0 +1,345 @@
+{
+  "Orders": [
+    {
+      "ID": 1,
+      "UserID": 1,
+      "ExpiresAt": "2063-04-22T10:53:23.001998203Z",
+      "Status": "accepted",
+      "Package": "box",
+      "Weight": 3.901832342147827,
+      "Price": 28.888134002685547,
+      "IssuedAt": null,
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "2025-06-08T16:18:05.438388189+03:00",
+      "UpdatedAt": "2025-06-08T16:18:05.438388189+03:00"
+    },
+    {
+      "ID": 2,
+      "UserID": 1,
+      "ExpiresAt": "2063-04-22T10:53:23.001998203Z",
+      "Status": "accepted",
+      "Package": "box",
+      "Weight": 3.901832342147827,
+      "Price": 28.888134002685547,
+      "IssuedAt": null,
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "2025-06-08T16:18:08.816036521+03:00",
+      "UpdatedAt": "2025-06-08T16:18:08.816036521+03:00"
+    },
+    {
+      "ID": 3,
+      "UserID": 1,
+      "ExpiresAt": "2063-04-22T10:53:23.001998203Z",
+      "Status": "accepted",
+      "Package": "box",
+      "Weight": 3.901832342147827,
+      "Price": 28.888134002685547,
+      "IssuedAt": null,
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "2025-06-08T16:18:15.495255536+03:00",
+      "UpdatedAt": "2025-06-08T16:18:15.495255536+03:00"
+    },
+    {
+      "ID": 4,
+      "UserID": 1,
+      "ExpiresAt": "2063-04-22T10:53:23.001998203Z",
+      "Status": "accepted",
+      "Package": "box",
+      "Weight": 3.901832342147827,
+      "Price": 28.888134002685547,
+      "IssuedAt": null,
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "2025-06-08T16:18:17.880132622+03:00",
+      "UpdatedAt": "2025-06-08T16:18:17.880132622+03:00"
+    },
+    {
+      "ID": 5,
+      "UserID": 1,
+      "ExpiresAt": "2063-04-22T10:53:23.001998203Z",
+      "Status": "accepted",
+      "Package": "box",
+      "Weight": 3.901832342147827,
+      "Price": 28.888134002685547,
+      "IssuedAt": null,
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "2025-06-08T16:18:23.906036081+03:00",
+      "UpdatedAt": "2025-06-08T16:18:23.906036081+03:00"
+    },
+    {
+      "ID": 1000,
+      "UserID": 1234,
+      "ExpiresAt": "4933-03-06T09:58:48.000732949Z",
+      "Status": "returned",
+      "Package": "box",
+      "Weight": 8.794184684753418,
+      "Price": 22.855011463165283,
+      "IssuedAt": "2025-06-08T18:50:10.63834387+03:00",
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "2025-06-08T17:00:21.911388116+03:00",
+      "UpdatedAt": "2025-06-08T17:00:21.911388116+03:00"
+    },
+    {
+      "ID": 1001,
+      "UserID": 1234,
+      "ExpiresAt": "2202-03-14T11:44:28.054673713Z",
+      "Status": "returned",
+      "Package": "film",
+      "Weight": 4.821146488189697,
+      "Price": 3.4787046909332275,
+      "IssuedAt": "2025-06-08T18:50:10.644653863+03:00",
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "2025-06-08T17:10:13.157568549+03:00",
+      "UpdatedAt": "2025-06-08T17:10:13.157568549+03:00"
+    },
+    {
+      "ID": 1002,
+      "UserID": 1234,
+      "ExpiresAt": "2202-03-14T11:44:28.054673713Z",
+      "Status": "returned",
+      "Package": "film",
+      "Weight": 4.821146488189697,
+      "Price": 3.4787046909332275,
+      "IssuedAt": "2025-06-08T18:50:10.644976665+03:00",
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "2025-06-08T17:10:16.944737372+03:00",
+      "UpdatedAt": "2025-06-08T17:10:16.944737372+03:00"
+    },
+    {
+      "ID": 2000,
+      "UserID": 2000,
+      "ExpiresAt": "2100-02-04T22:47:57.068641827Z",
+      "Status": "returned",
+      "Package": "",
+      "Weight": 7.778198719024658,
+      "Price": 6.5494890213012695,
+      "IssuedAt": "2025-06-08T17:43:25.381840801+03:00",
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "2025-06-08T17:42:58.046656825+03:00",
+      "UpdatedAt": "2025-06-08T17:42:58.046656825+03:00"
+    },
+    {
+      "ID": 1004,
+      "UserID": 1000,
+      "ExpiresAt": "2223-05-04T10:39:15.000921608Z",
+      "Status": "expected",
+      "Package": "bag",
+      "Weight": 6.052169322967529,
+      "Price": 7.721824884414673,
+      "IssuedAt": null,
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "2025-06-08T21:13:52.946698418+03:00",
+      "UpdatedAt": "2025-06-08T21:13:52.946698418+03:00"
+    },
+    {
+      "ID": 1005,
+      "UserID": 1000,
+      "ExpiresAt": "2223-05-04T10:39:15.000921608Z",
+      "Status": "deleted",
+      "Package": "bag",
+      "Weight": 6.052169322967529,
+      "Price": 7.721824884414673,
+      "IssuedAt": "2025-06-08T22:33:21.678677795+03:00",
+      "ReturnedAt": "2025-06-08T22:34:04.640124962+03:00",
+      "CourierID": null,
+      "CreatedAt": "2025-06-08T22:32:50.548904747+03:00",
+      "UpdatedAt": "2025-06-08T22:34:04.640124962+03:00"
+    },
+    {
+      "ID": 2001,
+      "UserID": 2000,
+      "ExpiresAt": "3255-05-29T11:47:33.000142315Z",
+      "Status": "accepted",
+      "Package": "film",
+      "Weight": 1.0479239225387573,
+      "Price": 9.555728912353516,
+      "IssuedAt": "2025-06-10T13:01:58.484569541+03:00",
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "2025-06-10T13:00:31.531730949+03:00",
+      "UpdatedAt": "2025-06-10T13:00:31.531730949+03:00"
+    },
+    {
+      "ID": 2002,
+      "UserID": 2000,
+      "ExpiresAt": "4274-01-22T15:16:03.179890773Z",
+      "Status": "expected",
+      "Package": "film",
+      "Weight": 70.1697769165039,
+      "Price": 7.429205417633057,
+      "IssuedAt": null,
+      "ReturnedAt": null,
+      "CourierID": null,
+      "CreatedAt": "2025-06-10T13:26:00.126601501+03:00",
+      "UpdatedAt": "2025-06-10T13:26:00.126601501+03:00"
+    }
+  ],
+  "History": [
+    {
+      "OrderID": 1,
+      "Status": "accepted",
+      "Timestamp": "2025-06-08T16:18:05.438388189+03:00"
+    },
+    {
+      "OrderID": 2,
+      "Status": "accepted",
+      "Timestamp": "2025-06-08T16:18:08.816036521+03:00"
+    },
+    {
+      "OrderID": 3,
+      "Status": "accepted",
+      "Timestamp": "2025-06-08T16:18:15.495255536+03:00"
+    },
+    {
+      "OrderID": 4,
+      "Status": "accepted",
+      "Timestamp": "2025-06-08T16:18:17.880132622+03:00"
+    },
+    {
+      "OrderID": 5,
+      "Status": "accepted",
+      "Timestamp": "2025-06-08T16:18:23.906036081+03:00"
+    },
+    {
+      "OrderID": 1000,
+      "Status": "accepted",
+      "Timestamp": "2025-06-08T17:00:21.911388116+03:00"
+    },
+    {
+      "OrderID": 1001,
+      "Status": "accepted",
+      "Timestamp": "2025-06-08T17:10:13.157568549+03:00"
+    },
+    {
+      "OrderID": 1002,
+      "Status": "accepted",
+      "Timestamp": "2025-06-08T17:10:16.944737372+03:00"
+    },
+    {
+      "OrderID": 2000,
+      "Status": "accepted",
+      "Timestamp": "2025-06-08T17:42:58.046656825+03:00"
+    },
+    {
+      "OrderID": 2000,
+      "Status": "issued",
+      "Timestamp": "2025-06-08T17:43:25.3815633+03:00"
+    },
+    {
+      "OrderID": 2000,
+      "Status": "returned",
+      "Timestamp": "2025-06-08T17:43:40.86623998+03:00"
+    },
+    {
+      "OrderID": 1000,
+      "Status": "issued",
+      "Timestamp": "2025-06-08T18:50:10.638021343+03:00"
+    },
+    {
+      "OrderID": 1001,
+      "Status": "issued",
+      "Timestamp": "2025-06-08T18:50:10.644446789+03:00"
+    },
+    {
+      "OrderID": 1002,
+      "Status": "issued",
+      "Timestamp": "2025-06-08T18:50:10.644814664+03:00"
+    },
+    {
+      "OrderID": 1000,
+      "Status": "returned",
+      "Timestamp": "2025-06-08T18:50:14.065908356+03:00"
+    },
+    {
+      "OrderID": 1001,
+      "Status": "returned",
+      "Timestamp": "2025-06-08T18:50:14.067748441+03:00"
+    },
+    {
+      "OrderID": 1002,
+      "Status": "returned",
+      "Timestamp": "2025-06-08T18:50:14.067866378+03:00"
+    },
+    {
+      "OrderID": 1004,
+      "Status": "expected",
+      "Timestamp": "2025-06-08T21:13:52.946698418+03:00"
+    },
+    {
+      "OrderID": 1005,
+      "Status": "expected",
+      "Timestamp": "2025-06-08T22:32:50.548904747+03:00"
+    },
+    {
+      "OrderID": 1005,
+      "Status": "accepted",
+      "Timestamp": "2025-06-08T22:33:21.67843036+03:00"
+    },
+    {
+      "OrderID": 1005,
+      "Status": "returned",
+      "Timestamp": "2025-06-08T22:33:51.885127005+03:00"
+    },
+    {
+      "OrderID": 1005,
+      "Status": "deleted",
+      "Timestamp": "2025-06-08T22:34:04.640124962+03:00"
+    },
+    {
+      "OrderID": 2001,
+      "Status": "expected",
+      "Timestamp": "2025-06-10T13:00:31.531730949+03:00"
+    },
+    {
+      "OrderID": 2001,
+      "Status": "accepted",
+      "Timestamp": "2025-06-10T13:01:58.484288144+03:00"
+    },
+    {
+      "OrderID": 2002,
+      "Status": "expected",
+      "Timestamp": "2025-06-10T13:26:00.126601501+03:00"
+    }
+  ],
+  "Returns": [
+    {
+      "OrderID": 2000,
+      "UserID": 2000,
+      "ReturnedAt": "2025-06-08T17:43:40.86623998+03:00"
+    },
+    {
+      "OrderID": 1000,
+      "UserID": 1234,
+      "ReturnedAt": "2025-06-08T18:50:14.065908356+03:00"
+    },
+    {
+      "OrderID": 1001,
+      "UserID": 1234,
+      "ReturnedAt": "2025-06-08T18:50:14.067748441+03:00"
+    },
+    {
+      "OrderID": 1002,
+      "UserID": 1234,
+      "ReturnedAt": "2025-06-08T18:50:14.067866378+03:00"
+    },
+    {
+      "OrderID": 1005,
+      "UserID": 1000,
+      "ReturnedAt": "2025-06-08T22:33:51.885127005+03:00"
+    },
+    {
+      "OrderID": 1005,
+      "UserID": 1000,
+      "ReturnedAt": "2025-06-08T22:34:04.640124962+03:00"
+    }
+  ]
+}

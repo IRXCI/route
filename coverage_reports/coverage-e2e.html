@@ -1,0 +1,708 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>grpc_handlers: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">gitlab.ozon.dev/r_lion_martinov/homework/internal/handlers/grpc_handlers/accept_order.go (81.5%)</option>
+				
+				<option value="file1">gitlab.ozon.dev/r_lion_martinov/homework/internal/handlers/grpc_handlers/get_history.go (36.4%)</option>
+				
+				<option value="file2">gitlab.ozon.dev/r_lion_martinov/homework/internal/handlers/grpc_handlers/import_orders.go (96.9%)</option>
+				
+				<option value="file3">gitlab.ozon.dev/r_lion_martinov/homework/internal/handlers/grpc_handlers/list_orders.go (80.0%)</option>
+				
+				<option value="file4">gitlab.ozon.dev/r_lion_martinov/homework/internal/handlers/grpc_handlers/list_returns.go (61.5%)</option>
+				
+				<option value="file5">gitlab.ozon.dev/r_lion_martinov/homework/internal/handlers/grpc_handlers/order_status_history.go (88.9%)</option>
+				
+				<option value="file6">gitlab.ozon.dev/r_lion_martinov/homework/internal/handlers/grpc_handlers/process_orders.go (93.5%)</option>
+				
+				<option value="file7">gitlab.ozon.dev/r_lion_martinov/homework/internal/handlers/grpc_handlers/return_order.go (85.7%)</option>
+				
+				<option value="file8">gitlab.ozon.dev/r_lion_martinov/homework/internal/handlers/grpc_handlers/service.go (16.7%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">no coverage</span>
+				<span class="cov1">low coverage</span>
+				<span class="cov2">*</span>
+				<span class="cov3">*</span>
+				<span class="cov4">*</span>
+				<span class="cov5">*</span>
+				<span class="cov6">*</span>
+				<span class="cov7">*</span>
+				<span class="cov8">*</span>
+				<span class="cov9">*</span>
+				<span class="cov10">high coverage</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package grpchandlers
+
+import (
+        "context"
+        "log"
+        "time"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/utils"
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+        desc "gitlab.ozon.dev/r_lion_martinov/homework/pkg/pvz"
+        "gitlab.ozon.dev/r_lion_martinov/homework/pkg/tracing"
+)
+
+func (i *Implementation) AcceptOrder(ctx context.Context, req *desc.AcceptOrderRequest) (*desc.OrderResponse, error) <span class="cov1" title="1">{
+        ctx, span := tracing.Tracer().Start(ctx, "AcceptOrder")
+        defer span.End()
+        orderID, userID, expiresAt, weight, price := i.convertFields(req)
+        packageType := i.parsePackage(req.GetPackage())
+        order := i.сreateOrderRequest(orderID, userID, expiresAt, weight, price, packageType)
+
+        orderRes, err := i.uc.AcceptOrder(ctx, order)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, cstmErr.GRPCError(err)
+        }</span>
+
+        <span class="cov1" title="1">log.Printf("ORDER_ACCEPTED: %d\nPACKAGE: %s\nTOTAL_PRICE: %.2f\n", orderRes.ID, orderRes.Package, orderRes.Price)
+
+        return &amp;desc.OrderResponse{
+                OrderId: uint64(orderRes.ID),
+                Status:  desc.OrderStatus_ORDER_STATUS_EXPECTS,
+        }, nil</span>
+}
+
+func (i *Implementation) parsePackage(req desc.PackageType) string <span class="cov10" title="2">{
+        var packageStr string
+        switch req </span>{
+        case desc.PackageType_PACKAGE_TYPE_UNSPECIFIED:<span class="cov0" title="0">
+                packageStr = utils.UnspecifiedPackage</span>
+        case desc.PackageType_PACKAGE_TYPE_BAG:<span class="cov1" title="1">
+                packageStr = utils.BagPackage</span>
+        case desc.PackageType_PACKAGE_TYPE_BOX:<span class="cov1" title="1">
+                packageStr = utils.BoxPackage</span>
+        case desc.PackageType_PACKAGE_TYPE_TAPE:<span class="cov0" title="0">
+                packageStr = utils.FilmPackage</span>
+        case desc.PackageType_PACKAGE_TYPE_BAG_TAPE:<span class="cov0" title="0">
+                packageStr = utils.BagPlusFilmPackage</span>
+        case desc.PackageType_PACKAGE_TYPE_BOX_TAPE:<span class="cov0" title="0">
+                packageStr = utils.BoxPlusFilmPackage</span>
+        }
+
+        <span class="cov10" title="2">return packageStr</span>
+}
+
+func (i *Implementation) convertFields(req *desc.AcceptOrderRequest) (int, int, time.Time, float64, float64) <span class="cov10" title="2">{
+        orderID := int(req.OrderId)
+        userID := int(req.UserId)
+        expiresAt := req.ExpiresAt.AsTime()
+        weight := float64(req.Weight)
+        price := float64(req.Price)
+
+        return orderID, userID, expiresAt, weight, price
+}</span>
+
+func (i *Implementation) сreateOrderRequest(
+        orderID, userID int, expiresAt time.Time, weight, basePrice float64, packageType string,
+) *pvzmodel.Order <span class="cov10" title="2">{
+
+        now := time.Now()
+        return &amp;pvzmodel.Order{
+                ID:        orderID,
+                UserID:    userID,
+                ExpiresAt: expiresAt,
+                Status:    utils.StatusExpects,
+                Package:   packageType,
+                Weight:    weight,
+                Price:     basePrice,
+                CreatedAt: now,
+                UpdatedAt: now,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package grpchandlers
+
+import (
+        "context"
+        "log"
+        "time"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/utils"
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+        desc "gitlab.ozon.dev/r_lion_martinov/homework/pkg/pvz"
+        "gitlab.ozon.dev/r_lion_martinov/homework/pkg/tracing"
+        "google.golang.org/grpc/codes"
+        "google.golang.org/grpc/status"
+        "google.golang.org/protobuf/types/known/timestamppb"
+)
+
+func (i *Implementation) GetHistory(ctx context.Context, req *desc.GetHistoryRequest) (*desc.OrderHistoryList, error) <span class="cov0" title="0">{
+        ctx, span := tracing.Tracer().Start(ctx, "GetOrderHistory")
+        defer span.End()
+        pagination, err := i.toPagination(req.GetPagination())
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, cstmErr.GRPCError(err)
+        }</span>
+
+        <span class="cov0" title="0">history, err := i.uc.GetOrderHistory(ctx, pagination)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, status.Error(codes.NotFound, err.Error())
+        }</span>
+
+        <span class="cov0" title="0">for _, entry := range history </span><span class="cov0" title="0">{
+                log.Printf("HISTORY:  %v %v %s\n",
+                        entry.OrderID,
+                        entry.Status,
+                        entry.Timestamp.Format(time.DateOnly))
+        }</span>
+
+        <span class="cov0" title="0">res := i.toProtoHistoryList(history)
+
+        return &amp;desc.OrderHistoryList{
+                History: res,
+        }, nil</span>
+}
+
+func (i *Implementation) toProtoOrderStatus(status string) desc.OrderStatus <span class="cov10" title="5">{
+        switch status </span>{
+        case utils.StatusExpects:<span class="cov7" title="3">
+                return desc.OrderStatus_ORDER_STATUS_EXPECTS</span>
+        case utils.StatusAccepted:<span class="cov1" title="1">
+                return desc.OrderStatus_ORDER_STATUS_ACCEPTED</span>
+        case utils.StatusReturned:<span class="cov0" title="0">
+                return desc.OrderStatus_ORDER_STATUS_RETURNED</span>
+        case utils.StatusDeleted:<span class="cov1" title="1">
+                return desc.OrderStatus_ORDER_STATUS_DELETED</span>
+        default:<span class="cov0" title="0">
+                return desc.OrderStatus_ORDER_STATUS_UNSPECIFIED</span>
+        }
+}
+
+func (i *Implementation) toProtoHistoryList(history []pvzmodel.OrderHistory) []*desc.OrderHistory <span class="cov1" title="1">{
+        result := make([]*desc.OrderHistory, 0, len(history))
+        for _, h := range history </span><span class="cov4" title="2">{
+                result = append(result, &amp;desc.OrderHistory{
+                        OrderId:   uint64(h.OrderID),
+                        Status:    i.toProtoOrderStatus(h.Status),
+                        CreatedAt: timestamppb.New(h.Timestamp),
+                })
+        }</span>
+        <span class="cov1" title="1">return result</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package grpchandlers
+
+import (
+        "context"
+        "log"
+        "sync"
+
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/app"
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        desc "gitlab.ozon.dev/r_lion_martinov/homework/pkg/pvz"
+        "gitlab.ozon.dev/r_lion_martinov/homework/pkg/tracing"
+)
+
+func (i *Implementation) ImportOrders(ctx context.Context, req *desc.ImportOrdersRequest) (*desc.ImportResult, error) <span class="cov8" title="1">{
+        ctx, span := tracing.Tracer().Start(ctx, "ImportOrders")
+        defer span.End()
+
+        wp := app.GetGlobalPool()
+
+        total := len(req.Orders)
+        importResults := make([]error, total)
+
+        resultCh := make(chan app.Result, total)
+        var mu sync.Mutex
+        var wg sync.WaitGroup
+
+        for idx, orderReq := range req.Orders </span><span class="cov8" title="1">{
+                wg.Add(1)
+                orderReqCopy := orderReq
+
+                wp.Submit(app.Task{
+                        Job: func() app.Result </span><span class="cov8" title="1">{
+                                orderID, userID, expiresAt, weight, price := i.convertFields(orderReqCopy)
+                                packageType := i.parsePackage(orderReqCopy.GetPackage())
+
+                                order := i.сreateOrderRequest(orderID, userID, expiresAt, weight, price, packageType)
+                                _, err := i.uc.ImportOrders(ctx, []pvzmodel.Order{*order})
+
+                                return app.Result{Payload: nil, Err: err}
+                        }</span>,
+                        ReplyCh: resultCh,
+                })
+
+                <span class="cov8" title="1">go func() </span><span class="cov8" title="1">{
+                        defer wg.Done()
+                        res := &lt;-resultCh
+                        mu.Lock()
+                        importResults[idx] = res.Err
+                        mu.Unlock()
+                }</span>()
+        }
+
+        <span class="cov8" title="1">wg.Wait()
+
+        imported := 0
+        errors := make([]uint64, 0)
+
+        for idx, err := range importResults </span><span class="cov8" title="1">{
+                if err == nil </span><span class="cov8" title="1">{
+                        imported++
+                }</span> else<span class="cov0" title="0"> {
+                        errors = append(errors, req.Orders[idx].GetOrderId())
+                }</span>
+        }
+
+        <span class="cov8" title="1">log.Printf("ORDERS_IMPORTED: %d, ERRORS: %d", imported, len(errors))
+        return &amp;desc.ImportResult{
+                Imported: int32(imported),
+                Errors:   errors,
+        }, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package grpchandlers
+
+import (
+        "context"
+        "log"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/utils"
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+        desc "gitlab.ozon.dev/r_lion_martinov/homework/pkg/pvz"
+        "gitlab.ozon.dev/r_lion_martinov/homework/pkg/tracing"
+        "google.golang.org/protobuf/types/known/timestamppb"
+)
+
+func (i *Implementation) ListOrders(ctx context.Context, req *desc.ListOrdersRequest) (*desc.OrdersList, error) <span class="cov6" title="2">{
+        ctx, span := tracing.Tracer().Start(ctx, "ListOrders")
+        defer span.End()
+
+        pagination, err := i.toPagination(req.GetPagination())
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, cstmErr.GRPCError(err)
+        }</span>
+
+        <span class="cov6" title="2">var lastN *int
+        if req.LastN != nil </span><span class="cov0" title="0">{
+                n := int(req.GetLastN())
+                lastN = &amp;n
+        }</span>
+
+        <span class="cov6" title="2">orders, total, err := i.uc.ListOrders(ctx, int(req.GetUserId()), req.GetInPvz(), lastN, pagination)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, cstmErr.GRPCError(err)
+        }</span>
+
+        <span class="cov6" title="2">ordersDesc := i.convertOrderModelToDesc(orders)
+
+        for _, v := range orders </span><span class="cov6" title="2">{
+                log.Printf("List: %v", utils.FormatOrder(v))
+        }</span>
+
+        <span class="cov6" title="2">return &amp;desc.OrdersList{
+                Orders: ordersDesc,
+                Total:  total,
+        }, nil</span>
+}
+
+func (i *Implementation) convertOrderModelToDesc(orders []pvzmodel.Order) []*desc.Order <span class="cov10" title="3">{
+        pbOrders := make([]*desc.Order, 0, len(orders))
+
+        for _, order := range orders </span><span class="cov10" title="3">{
+                pbOrders = append(pbOrders, &amp;desc.Order{
+                        OrderId:    uint64(order.ID),
+                        UserId:     uint64(order.UserID),
+                        ExpiresAt:  timestamppb.New(order.ExpiresAt),
+                        Status:     i.toProtoOrderStatus(order.Status),
+                        Package:    parsePackageStrToDesc(order.Package),
+                        Weight:     float32(order.Weight),
+                        TotalPrice: float32(order.Price),
+                })
+        }</span>
+
+        <span class="cov10" title="3">return pbOrders</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package grpchandlers
+
+import (
+        "context"
+        "log"
+
+        pvzmodel "gitlab.ozon.dev/r_lion_martinov/homework/internal/domain/pvz_model"
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+        desc "gitlab.ozon.dev/r_lion_martinov/homework/pkg/pvz"
+        "gitlab.ozon.dev/r_lion_martinov/homework/pkg/tracing"
+        "google.golang.org/grpc/codes"
+        "google.golang.org/grpc/status"
+)
+
+func (i *Implementation) ListReturns(ctx context.Context, req *desc.ListReturnsRequest) (*desc.ReturnsList, error) <span class="cov1" title="1">{
+        ctx, span := tracing.Tracer().Start(ctx, "ListReturns")
+        defer span.End()
+
+        pagination := &amp;pvzmodel.Pagination{
+                Page:        req.GetPagination().GetPage(),
+                CountOnPage: req.GetPagination().GetCountOnPage(),
+        }
+
+        returns, err := i.uc.ListReturns(ctx, pagination)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, status.Error(codes.Internal, err.Error())
+        }</span>
+
+        <span class="cov1" title="1">for _, ret := range returns </span><span class="cov1" title="1">{
+                log.Printf("RETURN: %v %v",
+                        ret.ID,
+                        ret.UserID)
+        }</span>
+
+        <span class="cov1" title="1">log.Printf("TOTAL: %v", len(returns))
+
+        return &amp;desc.ReturnsList{
+                Returns: i.convertOrderModelToDesc(returns),
+        }, nil</span>
+}
+
+func (i *Implementation) toPagination(req *desc.Pagination) (*pvzmodel.Pagination, error) <span class="cov6" title="2">{
+        if req == nil </span><span class="cov6" title="2">{
+                return &amp;pvzmodel.Pagination{
+                        Page:        1,
+                        CountOnPage: 10,
+                }, nil
+        }</span>
+
+        <span class="cov0" title="0">if req.Page == 0 </span><span class="cov0" title="0">{
+                return nil, cstmErr.ErrValidationFailed
+        }</span>
+
+        <span class="cov0" title="0">if req.CountOnPage == 0 </span><span class="cov0" title="0">{
+                return &amp;pvzmodel.Pagination{
+                        Page:        req.GetPage(),
+                        CountOnPage: 10,
+                }, nil
+        }</span>
+
+        <span class="cov0" title="0">return &amp;pvzmodel.Pagination{
+                Page:        req.GetPage(),
+                CountOnPage: req.GetCountOnPage(),
+        }, nil</span>
+}
+
+func parsePackageStrToDesc(req string) *desc.PackageType <span class="cov10" title="3">{
+        var packages desc.PackageType
+        switch req </span>{
+        case "":<span class="cov0" title="0">
+                packages = desc.PackageType_PACKAGE_TYPE_UNSPECIFIED</span>
+        case "bag":<span class="cov6" title="2">
+                packages = desc.PackageType_PACKAGE_TYPE_BAG</span>
+        case "box":<span class="cov1" title="1">
+                packages = desc.PackageType_PACKAGE_TYPE_BOX</span>
+        case "film":<span class="cov0" title="0">
+                packages = desc.PackageType_PACKAGE_TYPE_TAPE</span>
+        case "bag+film":<span class="cov0" title="0">
+                packages = desc.PackageType_PACKAGE_TYPE_BAG_TAPE</span>
+        case "box+film":<span class="cov0" title="0">
+                packages = desc.PackageType_PACKAGE_TYPE_BOX_TAPE</span>
+        }
+
+        <span class="cov10" title="3">return &amp;packages</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package grpchandlers
+
+import (
+        "context"
+        "log"
+
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+        desc "gitlab.ozon.dev/r_lion_martinov/homework/pkg/pvz"
+        "gitlab.ozon.dev/r_lion_martinov/homework/pkg/tracing"
+)
+
+func (i *Implementation) GetOrderHistory(ctx context.Context, req *desc.OrderHistoryRequest) (*desc.OrderHistoryResponse, error) <span class="cov1" title="1">{
+        ctx, span := tracing.Tracer().Start(ctx, "GetOrderStatusHistory")
+        defer span.End()
+
+        history, err := i.uc.GetOrderStatusHistory(ctx, int(req.GetOrderId()))
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, cstmErr.GRPCError(err)
+        }</span>
+
+        <span class="cov1" title="1">historyResponse := i.toProtoHistoryList(history)
+
+        for _, ret := range historyResponse </span><span class="cov10" title="2">{
+                log.Printf("STATUS: %v %v %v",
+                        ret.OrderId,
+                        ret.Status,
+                        ret.CreatedAt,
+                )
+        }</span>
+
+        <span class="cov1" title="1">return &amp;desc.OrderHistoryResponse{
+                History: historyResponse,
+        }, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package grpchandlers
+
+import (
+        "context"
+        "log"
+        "sync"
+
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/app"
+        desc "gitlab.ozon.dev/r_lion_martinov/homework/pkg/pvz"
+        "gitlab.ozon.dev/r_lion_martinov/homework/pkg/tracing"
+)
+
+func (i *Implementation) ProcessOrders(ctx context.Context, req *desc.ProcessOrdersRequest) (*desc.ProcessResult, error) <span class="cov1" title="1">{
+        ctx, span := tracing.Tracer().Start(ctx, "ProcessOrders")
+        defer span.End()
+
+        userID := int(req.GetUserId())
+        action := i.validateAction(req.GetAction())
+        orderIDs := i.convertToInt(req.GetOrderIds())
+
+        wp := app.GetGlobalPool()
+        total := len(orderIDs)
+        resultCh := make(chan app.Result, total)
+        var mu sync.Mutex
+        var wg sync.WaitGroup
+
+        success := make([]int, 0)
+        errors := make([]int, 0)
+
+        for _, orderID := range orderIDs </span><span class="cov1" title="1">{
+                wg.Add(1)
+                orderIDCopy := orderID
+
+                wp.Submit(app.Task{
+                        Job: func() app.Result </span><span class="cov1" title="1">{
+                                succ, errs, _ := i.uc.ProcessOrders(ctx, userID, action, []int{orderIDCopy})
+                                return app.Result{Payload: struct {
+                                        Success []int
+                                        Errors  []int
+                                }{succ, errs}, Err: nil}
+                        }</span>,
+                        ReplyCh: resultCh,
+                })
+
+                <span class="cov1" title="1">go func() </span><span class="cov1" title="1">{
+                        defer wg.Done()
+                        res := &lt;-resultCh
+                        payload := res.Payload.(struct {
+                                Success []int
+                                Errors  []int
+                        })
+                        mu.Lock()
+                        if len(payload.Success) &gt; 0 </span><span class="cov1" title="1">{
+                                success = append(success, payload.Success...)
+                        }</span>
+                        <span class="cov1" title="1">if len(payload.Errors) &gt; 0 </span><span class="cov0" title="0">{
+                                errors = append(errors, payload.Errors...)
+                        }</span>
+                        <span class="cov1" title="1">mu.Unlock()</span>
+                }()
+        }
+
+        <span class="cov1" title="1">wg.Wait()
+
+        log.Printf("PROCESS: %v", success)
+        log.Printf("ERROR: %v", errors)
+        return &amp;desc.ProcessResult{
+                Processed: i.convertToUint(success),
+                Errors:    i.convertToUint(errors),
+        }, nil</span>
+}
+
+func (i *Implementation) validateAction(act desc.ActionType) string <span class="cov1" title="1">{
+        var action string
+
+        switch act </span>{
+        case desc.ActionType_ACTION_TYPE_UNSPECIFIED:<span class="cov0" title="0">
+                action = ""</span>
+        case desc.ActionType_ACTION_TYPE_ISSUE:<span class="cov1" title="1">
+                action = "issue"</span>
+        case desc.ActionType_ACTION_TYPE_RETURN:<span class="cov0" title="0">
+                action = "return"</span>
+        }
+
+        <span class="cov1" title="1">return action</span>
+}
+
+func (i *Implementation) convertToInt(ids []uint64) []int <span class="cov1" title="1">{
+        res := make([]int, 0, len(ids))
+        for _, v := range ids </span><span class="cov1" title="1">{
+                res = append(res, int(v))
+        }</span>
+
+        <span class="cov1" title="1">return res</span>
+}
+
+func (i *Implementation) convertToUint(ids []int) []uint64 <span class="cov10" title="2">{
+        res := make([]uint64, 0, len(ids))
+        for _, v := range ids </span><span class="cov1" title="1">{
+                res = append(res, uint64(v))
+        }</span>
+
+        <span class="cov10" title="2">return res</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package grpchandlers
+
+import (
+        "context"
+        "log"
+
+        cstmErr "gitlab.ozon.dev/r_lion_martinov/homework/pkg/custom_errors"
+        desc "gitlab.ozon.dev/r_lion_martinov/homework/pkg/pvz"
+        "gitlab.ozon.dev/r_lion_martinov/homework/pkg/tracing"
+)
+
+func (i *Implementation) ReturnOrder(ctx context.Context, req *desc.OrderIdRequest) (*desc.OrderResponse, error) <span class="cov8" title="1">{
+        ctx, span := tracing.Tracer().Start(ctx, "ReturnOrder")
+        defer span.End()
+        err := i.uc.ReturnOrder(ctx, int(req.GetOrderId()))
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, cstmErr.GRPCError(err)
+        }</span>
+        <span class="cov8" title="1">log.Printf("ReturnOrder: %v", req)
+        return &amp;desc.OrderResponse{
+                Status:  desc.OrderStatus_ORDER_STATUS_DELETED,
+                OrderId: req.GetOrderId(),
+        }, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package grpchandlers
+
+import (
+        "context"
+
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/app"
+        "gitlab.ozon.dev/r_lion_martinov/homework/internal/usecase"
+        desc "gitlab.ozon.dev/r_lion_martinov/homework/pkg/pvz"
+        "google.golang.org/grpc/codes"
+        "google.golang.org/grpc/status"
+)
+
+type Implementation struct {
+        desc.UnimplementedOrdersServiceServer
+        uc usecase.OrderUseCase
+}
+
+func New(uc usecase.OrderUseCase) *Implementation <span class="cov8" title="1">{
+        return &amp;Implementation{
+                uc: uc,
+        }
+}</span>
+
+func (i *Implementation) SetWorkerCount(ctx context.Context, req *desc.SetWorkerCountRequest) (*desc.SetWorkerCountResponse, error) <span class="cov0" title="0">{
+        count := int(req.GetCount())
+        if count &lt;= 0 </span><span class="cov0" title="0">{
+                return nil, status.Error(codes.InvalidArgument, "worker count must be positive")
+        }</span>
+
+        <span class="cov0" title="0">app.SetWorkerCount(count)
+        return &amp;desc.SetWorkerCountResponse{Count: int32(app.GetWorkerCount())}, nil</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
